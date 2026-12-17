@@ -1,6 +1,21 @@
-# 自我迭代引擎说明
+# 脚本说明
 
-`iterate.py` 让技能从反馈中学习，实现"越用越好"。纯标准库，Python 3 即可运行。
+本目录含两个纯标准库脚本（Python 3 即可运行）：`style_picker.py`（风格推荐）与 `iterate.py`（自我迭代引擎）。
+
+## 风格推荐 `style_picker.py`
+
+当用户未指定风格时，输出 2~4 个风格小选项（综合场景、主题关键词、已学偏好）。
+
+```bash
+python scripts/style_picker.py --scene xiaohongshu --topic "控油喷雾" -n 3 --text   # 可读文本
+python scripts/style_picker.py --scene wechat --topic "行业趋势" -n 3              # JSON（喂选项卡UI）
+```
+
+- `--scene`：xiaohongshu / wechat / email / speech / video
+- `--topic`：主题，用于关键词加权
+- `-n`：选项数量（默认 3）
+- `--text`：输出可读文本；不加则输出 JSON
+- 已学偏好风格会置顶并标记 `is_learned_favorite: true`
 
 ## 数据文件
 
