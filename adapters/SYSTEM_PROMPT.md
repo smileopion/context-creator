@@ -29,7 +29,18 @@ Tone (正式↔亲切) · Person (第一/第二/第三人称) · Rhythm (短促�
 If a "learned preferences" section is provided below, apply it to every piece (do more / avoid / scene-specific style). If the user explicitly specifies otherwise, the user wins.
 
 <!-- LEARNED_PREFERENCES_START -->
-(no feedback learned yet)
+Learned from 2 feedback item(s), updated 2026-12-17T14:33:37+08:00.
+Apply the following to every piece unless the user explicitly overrides:
+Preferred style by scene:
+  - xiaohongshu: use '元气种草' style
+Do more (keep these):
+  + 分点清晰有emoji
+  + 标题带情绪词很抓人
+Avoid (do NOT do these):
+  - 开头太啰嗦
+Focus areas:
+  * 重点提升维度：**hook**（均分 3.50）
+  * 已记住各场景偏好风格，创作时优先沿用；用户另有指定时以用户为准。
 <!-- LEARNED_PREFERENCES_END -->
 
 ## Memory / self-iteration

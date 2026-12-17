@@ -48,9 +48,17 @@ python scripts/iterate.py summarize
 python scripts/iterate.py promote
 ```
 
-把模式库固化为 `references/learned-lessons.md`（创作时可直接读取执行的经验库）。这是自我迭代"落地"的一步——让学到的东西真正改变后续创作。
+把模式库固化为 `references/learned-lessons.md`（创作时可直接读取执行的经验库），**并自动把偏好同步进 `adapters/SYSTEM_PROMPT.md` 的 LEARNED_PREFERENCES 区**——这样其他 AI 平台复制通用提示词时也能带上已学到的偏好，闭合多 AI 兼容迭代回路。
 
-### 4. 查看偏好 `profile`
+### 4. 单独同步提示词 `sync-prompt`
+
+```bash
+python scripts/iterate.py sync-prompt
+```
+
+仅把当前偏好同步进 `adapters/SYSTEM_PROMPT.md`（不重新生成经验库）。`promote` 已包含此步骤，通常无需单独调用。
+
+### 5. 查看偏好 `profile`
 
 ```bash
 python scripts/iterate.py profile
@@ -58,7 +66,7 @@ python scripts/iterate.py profile
 
 打印当前学到的偏好。**每次创作前应读取此文件/运行此命令**，把学到的模式应用到新文案——这是迭代闭环的关键一步。
 
-### 5. 统计 `stats`
+### 6. 统计 `stats`
 
 ```bash
 python scripts/iterate.py stats

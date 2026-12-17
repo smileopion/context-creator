@@ -2,7 +2,7 @@
 name: content-creator
 description: 全能内容创作助手。根据指定的主题方向、受众群体与风格偏好，智能生成小红书种草笔记、公众号深度推文、营销推广邮件、商务汇报演讲稿、短视频脚本等多场景高质量文案。具备联网信息增强（热点/品类/竞品/事实核查）与自我迭代能力（反馈记录、效果打分、模板库自动沉淀）。当用户需要撰写任何营销/传播/汇报类文案、需要创作灵感、或要求降低内容生产门槛与耗时时，应使用本技能。
 agent_created: true
-version: "1.2.0"
+version: "1.2.1"
 ---
 
 # Content Creator · 全能内容创作助手
@@ -127,11 +127,15 @@ Step 1 Brief 解析 → Step 2 联网增强(可选) → Step 3 选模板
    ```bash
    python scripts/iterate.py summarize
    ```
-3. **把模式固化为经验库**（提炼后运行）：
+3. **把模式固化为经验库**（提炼后运行，会自动同步偏好到通用 System Prompt）：
    ```bash
    python scripts/iterate.py promote
    ```
-4. **查看当前学到的偏好**：
+4. **仅同步偏好到通用 System Prompt**（可选）：
+   ```bash
+   python scripts/iterate.py sync-prompt
+   ```
+5. **查看当前学到的偏好**：
    ```bash
    python scripts/iterate.py profile
    ```

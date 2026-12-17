@@ -2,6 +2,15 @@
 
 本技能遵循语义化版本。所有版本变更由自我迭代流程驱动：创作 → 反馈 → 提炼 → 固化。
 
+## [1.2.1] - 2026-12-17
+
+### Fixed
+- 通用 System Prompt 的 `LEARNED_PREFERENCES` 区不再停留在"(no feedback learned yet)"——已填入当前学到的偏好，其他 AI 平台复制后即可继承迭代成果。
+
+### Added（自我迭代产出）
+- 迭代引擎新增 `sync-prompt` 命令：把偏好写入 `adapters/SYSTEM_PROMPT.md` 的标记区。
+- `promote` 现自动调用同步，闭合"跨 AI 平台"的迭代回路：一次提炼，原生 skill 与通用提示词同步更新。
+
 ## [1.2.0] - 2026-12-17
 
 ### Added（自我迭代产出）

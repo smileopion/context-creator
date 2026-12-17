@@ -24,7 +24,7 @@
 
 ## 把学到的偏好注入通用 Prompt
 
-在支持文件的平台里，`SYSTEM_PROMPT.md` 中的 `LEARNED_PREFERENCES_START/END` 区域可替换为 `references/learned-lessons.md` 的内容，让通用平台也带上迭代记忆。WorkBuddy/Claude 用户无需手动做，技能会自动读取。
+`SYSTEM_PROMPT.md` 中的 `LEARNED_PREFERENCES_START/END` 区域已填入当前学到的偏好，且会随迭代自动更新：运行 `python scripts/iterate.py promote` 或 `sync-prompt` 即可把最新偏好同步进去。因此任何平台复制 `SYSTEM_PROMPT.md` 时都会带上迭代记忆。WorkBuddy/Claude 用户无需手动操作，技能会自动读取并同步。
 
 ## 平台差异提示
 

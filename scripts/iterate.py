@@ -5,6 +5,8 @@ content-creator 自我迭代引擎 (Self-Iteration Engine)
 纯 Python 标准库实现，无第三方依赖。功能：
   record    记录一条创作反馈（追加到 JSONL）
   summarize 提炼反馈 -> 更新 learned-patterns.json + 生成迭代报告草稿
+  promote   把学到的模式固化为经验库 + 同步到通用 System Prompt
+  sync-prompt 把学到的偏好写入 SYSTEM_PROMPT.md 的 LEARNED_PREFERENCES 区
   profile   打印当前学到的偏好（供创作前读取）
   stats     统计概览
 
@@ -13,6 +15,7 @@ content-creator 自我迭代引擎 (Self-Iteration Engine)
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -25,6 +28,10 @@ FEEDBACK_LOG = FEEDBACK_DIR / "feedback-log.jsonl"
 PATTERNS_FILE = FEEDBACK_DIR / "learned-patterns.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 LESSONS = ROOT / "references" / "learned-lessons.md"
+SYSTEM_PROMPT = ROOT / "adapters" / "SYSTEM_PROMPT.md"
+
+MARK_START = "<!-- LEARNED_PREFERENCES_START -->"
+MARK_END = "<!-- LEARNED_PREFERENCES_END -->"
 
 DIMS = ("fit", "hook", "concrete", "readable", "convert", "compliance")
 DIM_CN = {
@@ -208,6 +215,63 @@ def _make_report(pat, entries):
     return "\n".join(lines)
 
 
+# ---------- sync-prompt ----------
+def _preference_block(pat):
+    """把模式库渲染成可嵌入 System Prompt 的偏好文本。"""
+    if not pat.get("total_feedback"):
+        return "(no feedback learned yet)"
+    lines = [
+        f"Learned from {pat['total_feedback']} feedback item(s), updated {pat['updated_at']}.",
+        "Apply the following to every piece unless the user explicitly overrides:",
+    ]
+    if pat.get("style_preferences"):
+        lines.append("Preferred style by scene:")
+        for s, st in pat["style_preferences"].items():
+            lines.append(f"  - {s}: use '{st}' style")
+    if pat.get("do_more"):
+        lines.append("Do more (keep these):")
+        lines += [f"  + {x}" for x in pat["do_more"]]
+    if pat.get("avoid"):
+        lines.append("Avoid (do NOT do these):")
+        lines += [f"  - {x}" for x in pat["avoid"]]
+    if pat.get("top_tips"):
+        lines.append("Focus areas:")
+        lines += [f"  * {x}" for x in pat["top_tips"]]
+    return "\n".join(lines)
+
+
+def sync_system_prompt(pat=None, verbose=True):
+    """把学到的偏好写入 SYSTEM_PROMPT.md 的 LEARNED_PREFERENCES 标记区。"""
+    pat = pat or _load_patterns()
+    if not SYSTEM_PROMPT.exists():
+        if verbose:
+            print("[!] 未找到 SYSTEM_PROMPT.md，跳过同步。")
+        return False
+    text = SYSTEM_PROMPT.read_text(encoding="utf-8")
+    if MARK_START not in text or MARK_END not in text:
+        if verbose:
+            print("[!] SYSTEM_PROMPT.md 缺少 LEARNED_PREFERENCES 标记，跳过。")
+        return False
+    block = _preference_block(pat)
+    pattern = re.compile(
+        re.escape(MARK_START) + r".*?" + re.escape(MARK_END), re.DOTALL
+    )
+    replacement = f"{MARK_START}\n{block}\n{MARK_END}"
+    new_text = pattern.sub(replacement, text, count=1)
+    SYSTEM_PROMPT.write_text(new_text, encoding="utf-8")
+    if verbose:
+        print("[OK] 已同步偏好 ->", SYSTEM_PROMPT)
+    return True
+
+
+def cmd_sync_prompt(args):
+    pat = _load_patterns()
+    if pat["total_feedback"] == 0:
+        print("[!] 暂无学习到的偏好（无反馈数据），未改动 System Prompt。")
+        return
+    sync_system_prompt(pat)
+
+
 # ---------- promote ----------
 def cmd_promote(args):
     """把学到的模式固化为 references/lessons-learned.md（自我迭代落地）。"""
@@ -247,6 +311,8 @@ def cmd_promote(args):
     out.write_text("\n".join(lines), encoding="utf-8")
     print("[OK] 已生成 ->", out)
     print("   创作前请读取该文件，把学到的经验应用到新文案。")
+    # 关键：promote 同时把偏好同步进通用 System Prompt，闭合多 AI 兼容迭代回路
+    sync_system_prompt(pat)
 
 
 # ---------- profile ----------
@@ -311,8 +377,11 @@ def build_parser():
     s = sub.add_parser("summarize", help="提炼反馈并更新模式库")
     s.set_defaults(func=cmd_summarize)
 
-    pm = sub.add_parser("promote", help="把学到的模式固化为经验库文件")
+    pm = sub.add_parser("promote", help="把学到的模式固化为经验库并同步到通用System Prompt")
     pm.set_defaults(func=cmd_promote)
+
+    sp = sub.add_parser("sync-prompt", help="把学到的偏好同步到 SYSTEM_PROMPT.md")
+    sp.set_defaults(func=cmd_sync_prompt)
 
     pr = sub.add_parser("profile", help="打印当前学到的偏好")
     pr.set_defaults(func=cmd_profile)
